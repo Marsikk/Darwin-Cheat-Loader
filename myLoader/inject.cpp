@@ -10,7 +10,9 @@ HANDLE StartRoutine(HANDLE hTargetProc, void* pRoutine, void* pArg)
         return CreateRemoteThreadEx(hTargetProc, nullptr, 0, reinterpret_cast<LPTHREAD_START_ROUTINE>(pRoutine), pArg, 0, nullptr, nullptr);
 
     HANDLE hRet = nullptr;
-    _NtCTE(&hRet, THREAD_ALL_ACCESS, nullptr, hTargetProc, pRoutine, pArg, 0, 0, 0, 0, nullptr);
+    NTSTATUS status = _NtCTE(&hRet, THREAD_ALL_ACCESS, nullptr, hTargetProc, pRoutine, pArg, 0, 0, 0, 0, nullptr);
+    if (status != 0 || !hRet)
+        return nullptr;
     return hRet;
 }
 
@@ -23,7 +25,7 @@ int Inject(const char* szDllFile, HANDLE hProc)
     if (!dll.is_open())
         return 1;
 
-    auto Len = lstrlenA(szDllFile);
+    auto Len = lstrlenA(szDllFile) + 1;
 
     void* pArg = VirtualAllocEx(hProc, nullptr, Len, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
     if (!pArg)
@@ -43,8 +45,19 @@ int Inject(const char* szDllFile, HANDLE hProc)
         return 1;
     }
 
-    WaitForSingleObject(hThread, INFINITE);
-    GetExitCodeThread(hThread, &dwExitCode);
+    if (WaitForSingleObject(hThread, INFINITE) == WAIT_FAILED)
+    {
+        CloseHandle(hThread);
+        VirtualFreeEx(hProc, pArg, 0, MEM_RELEASE);
+        return 1;
+    }
+
+    if (!GetExitCodeThread(hThread, &dwExitCode))
+    {
+        CloseHandle(hThread);
+        VirtualFreeEx(hProc, pArg, 0, MEM_RELEASE);
+        return 1;
+    }
     CloseHandle(hThread);
 
     VirtualFreeEx(hProc, pArg, 0, MEM_RELEASE);
