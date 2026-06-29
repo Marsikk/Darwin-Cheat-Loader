@@ -1,3 +1,5 @@
+#pragma once
+
 #include <Windows.h>
 #include <iostream>
 #include <thread>
@@ -11,6 +13,8 @@
 #include <urlmon.h>
 #include <Psapi.h>
 
+#include "dchar.h"
+#include "crypt.h"
 #include "inject.h"
 
 using namespace std;
