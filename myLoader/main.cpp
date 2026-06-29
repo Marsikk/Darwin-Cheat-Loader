@@ -6,9 +6,18 @@ HANDLE hProc;
 HRESULT result;
 string key;
 
-string bussdown = decrip("kwwsv://fgq.glvfrugdss.frp/dwwdfkphqwv/824197050706427935/826765459403178014/gduzlq.goo");
-string query = decrip("kwwsv://sdvwhelq.frp/udz/785f5NNl");
-string appdata = getenv(dchar("APPDATA"));
+string GetEnvOrFail(const char* varName) {
+    const char* val = getenv(varName);
+    if (!val) {
+        cout << "\n\n [-] Environment variable " << varName << " is not set.\n";
+        exit(-1);
+    }
+    return string(val);
+}
+
+string bussdown;
+string query;
+string appdata;
 
 string replaceAll(string subject, const string& search, const string& replace) {
     size_t pos = 0;
@@ -47,6 +56,17 @@ int main() {
     setlocale(LC_ALL, dchar("Russian"));
     SetConsoleTitle(decrip("Dduzlq Ckhdw Lrdghu").c_str());
 
+    appdata = GetEnvOrFail(dchar("APPDATA"));
+
+    const char* envDll = getenv(dchar("DARWIN_DLL_URL"));
+    const char* envKey = getenv(dchar("DARWIN_KEY_URL"));
+    if (!envDll || !envKey) {
+        cout << dchar("\n\n [-] DARWIN_DLL_URL and DARWIN_KEY_URL environment variables must be set.\n");
+        exit(-1);
+    }
+    bussdown = string(envDll);
+    query = string(envKey);
+
 #ifdef DEBUG
     string test = encrip("");
     cout << test;
@@ -70,6 +90,10 @@ int main() {
     // Если все успешно просим авторизоваться
     cout << dchar("\n\n Введите ваш Ключ: ");
     cin >> key;
+    if (key.empty() || key.length() > 256) {
+        cout << dchar("\n\n [-] Invalid key length.\n");
+        exit(-1);
+    }
     encrip(key);
     system("cls");
 
@@ -117,11 +141,13 @@ int main() {
         {
             if (_stricmp(entry.szExeFile, dchar("RustClient.exe")) == 0)
             {
-                hProc = OpenProcess(PROCESS_ALL_ACCESS, TRUE, entry.th32ProcessID);
+                hProc = OpenProcess(PROCESS_CREATE_THREAD | PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ | PROCESS_QUERY_INFORMATION, FALSE, entry.th32ProcessID);
             }
         }
     }
     
+    CloseHandle(snapshot);
+
     if (!hProc || hProc == 0) {
         system("cls");
         cout << dchar("\n\n [-] Нам не удалось получить процесс игры. Запустите игру!");
@@ -142,5 +168,6 @@ int main() {
     Beep(700, 700);
     Sleep(1800);
 
+    CloseHandle(hProc);
     return 0;
 }

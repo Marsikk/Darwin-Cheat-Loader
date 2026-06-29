@@ -24,7 +24,7 @@ std::string decrip(std::string input) {
     for (int i = 0; i < (int)input.length(); i++) {
         for (int j = 0; j < (int)alphabet.length(); j++) {
             if (word[i] == alphabet[j]) {
-                word[i] = alphabet[(j - 3) % 26];
+                word[i] = alphabet[((j - 3) + 26) % 26];
                 break;
             }
         }
