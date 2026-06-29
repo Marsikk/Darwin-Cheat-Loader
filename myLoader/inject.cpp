@@ -25,7 +25,7 @@ int Inject(const char* szDllFile, HANDLE hProc)
 
     auto Len = lstrlenA(szDllFile);
 
-    void* pArg = VirtualAllocEx(hProc, nullptr, Len, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    void* pArg = VirtualAllocEx(hProc, nullptr, Len, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
     if (!pArg)
         return 1;
 
