@@ -8,6 +8,9 @@
     <ClCompile Include="inject.cpp">
       <Filter>Inject</Filter>
     </ClCompile>
+    <ClCompile Include="utils.cpp">
+      <Filter>Utils</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="isConnect.h" />
@@ -20,6 +23,9 @@
     <ClInclude Include="inject.h">
       <Filter>Inject</Filter>
     </ClInclude>
+    <ClInclude Include="utils.h">
+      <Filter>Utils</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Crypt">
@@ -27,6 +33,9 @@
     </Filter>
     <Filter Include="Inject">
       <UniqueIdentifier>{dad21689-f49c-456b-8535-a4fe48282f8f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Utils">
+      <UniqueIdentifier>{a1b2c3d4-e5f6-7890-abcd-ef1234567890}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>
